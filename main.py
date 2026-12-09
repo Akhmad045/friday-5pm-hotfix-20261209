@@ -81,6 +81,28 @@ import sys
 
 ENTRY = "fix: revert 5pm deploy; prod is prod again, prod2 is fired"
 
+# The 11 drafted variants that were NOT picked (V2-V12 in the header).
+# The self-test asserts the submitted line is none of them: a guard
+# against accidentally submitting a rejected draft.
+NON_PICKED = (
+    "fix: revert the 5pm deploy that renamed prod to prod2",
+    "fix: 5pm deploy turned the homepage into a 404; homepage is "
+    "back, I am not",
+    "fix: Friday deploy deleted the deploy button; restored, nobody "
+    "touch it",
+    "fix: 4:59 deploy emailed every customer twice; un-sent, mostly",
+    "fix: 5pm deploy paged the on-call; the on-call was me",
+    "fix: 16:59 cron emailed the CEO 47 times; silenced until Monday",
+    "fix: 5pm hotfix for the 4:59 hotfix; this one stays",
+    "fix: revert 4:58 deploy; prod is Friday again",
+    "fix: Friday 5pm deploy broke search; reverted, search found "
+    "itself",
+    "fix: stop the 5pm deploy emailing invoices to the test list; "
+    "real list resumes Monday",
+    "fix: Friday deploy shipped the test data to prod; prod now has "
+    "opinions",
+)
+
 MAX_CHARS = 100
 
 
@@ -111,6 +133,10 @@ def self_test(dest: str) -> int:
         errors.append("output does not name what broke and that it is fixed")
     if "!" in text:
         errors.append("output uses an exclamation mark (restraint, criterion 5)")
+    # The picked line must be the picked line: it must not match any
+    # of the 11 drafted variants that were rejected in the comparison.
+    if text in NON_PICKED:
+        errors.append("output matches a rejected draft variant")
     if errors:
         print("SELF-TEST FAILED:")
         for e in errors:
